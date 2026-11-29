@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEDILINK</title>
+<style>
+:root{--bg:#f6f8f7;--sf:#fff;--tx:#14221d;--mu:#5b6b65;--bd:#d5dfda;--ac:#0f766e;--ac2:#fff;--er:#b42318;--ok:#067647;--wn:#b54708;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1815;--sf:#16251f;--tx:#e8f1ed;--mu:#9bb0a8;--bd:#2a3d35;--ac:#2dd4bf;--ac2:#04211c;--er:#f97066;--ok:#47cd89;--wn:#fdb022;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1815;--sf:#16251f;--tx:#e8f1ed;--mu:#9bb0a8;--bd:#2a3d35;--ac:#2dd4bf;--ac2:#04211c;--er:#f97066;--ok:#47cd89;--wn:#fdb022;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--sf);border-bottom:1px solid var(--bd);padding:10px 14px;z-index:9}
+h1{font-size:20px;margin:0 0 8px;letter-spacing:.2px}
+h1 span{color:var(--ac)}
+h2{font-size:17px;margin:0 0 10px}
+main{max-width:720px;margin:0 auto;padding:12px 14px 40px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{flex:1;white-space:nowrap}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+button{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.on,button.pri{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+button.warn{border-color:var(--er);color:var(--er)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:4px 0 10px}
+label{font-size:14px;color:var(--mu)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1;min-width:110px;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.bar select{width:auto;margin:0}
+.err{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+.mu{color:var(--mu);font-size:14px}
+.qr{background:#fff;display:inline-block;padding:8px;margin:8px 0}
+code{word-break:break-all;font-size:13px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:8px;display:none;z-index:20}
+video{width:100%;max-height:220px;border-radius:8px;background:#000}
+.lv{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;color:#fff;font-size:14px}.lv-GREEN{background:#067647}.lv-YELLOW{background:#b54708}.lv-RED{background:#b42318}
+.tri{display:flex;gap:8px;margin:6px 0 10px}.tri button{flex:1;padding:12px 4px;font-weight:600;color:#fff;border:3px solid transparent}.tri .GREEN{background:#067647}.tri .YELLOW{background:#b54708}.tri .RED{background:#b42318}.tri .sel{border-color:var(--tx)}
+.steps{display:flex;gap:6px;margin-bottom:12px;font-size:14px}.steps span{flex:1;text-align:center;padding:6px 4px;border:1px solid var(--bd);border-radius:8px;color:var(--mu)}.steps .on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}.steps .done{color:var(--ok);border-color:var(--ok)}
+.chk label{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:16px;margin:4px 0}.chk input{width:auto;margin:0}.msgs{max-height:180px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0;font-size:14px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.badge{padding:8px 10px;border-radius:8px;border:1px solid var(--ok);color:var(--ok);margin:8px 0}
+</style>
+</head>
+<body>
+<header><h1>MEDI<span>LINK</span></h1><div class="bar" id="locbar"></div><nav id="nav"></nav></header>
+<main id="main"></main><div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+const C0=globalThis.crypto,enc=s=>new TextEncoder().encode(s),hex=u=>Array.from(u,x=>x.toString(16).padStart(2,'0')).join(''),rnd=n=>C0.getRandomValues(new Uint8Array(n));
+const PR=[];for(let n=2;PR.length<64;n++)if(PR.every(p=>n%p))PR.push(n);
+const K=PR.map(p=>Math.floor((Math.cbrt(p)%1)*2**32)),H0=PR.slice(0,8).map(p=>Math.floor((Math.sqrt(p)%1)*2**32));
+function sha256(m){const l=m.length,n=((l+9+63)>>6)<<6,b=new Uint8Array(n);b.set(m);b[l]=128;const dv=new DataView(b.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l/2**29));
+ const h=H0.map(x=>x|0),w=new Int32Array(64);
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+4*i);for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+w[i-7]+(((c>>>17)|(c<<15))^((c>>>19)|(c<<13))^(c>>>10)))|0}
+  let a=h[0],b2=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+  for(let i=0;i<64;i++){const t1=(hh+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&b2)^(a&c)^(b2&c)))|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+  h[0]=(h[0]+a)|0;h[1]=(h[1]+b2)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0}
+ const out=new Uint8Array(32),ov=new DataView(out.buffer);h.forEach((x,i)=>ov.setInt32(4*i,x));return out}
+function hmac(k,m){if(k.length>64)k=sha256(k);const ip=new Uint8Array(64+m.length),op=new Uint8Array(96);for(let i=0;i<64;i++){const b=k[i]||0;ip[i]=b^54;op[i]=b^92}ip.set(m,64);op.set(sha256(ip),64);return sha256(op)}
+function pbkdf2(p,s,n){const k=enc(p),sl=s.length,b=new Uint8Array(sl+4);b.set(s);b[sl+3]=1;let u=hmac(k,b);const t=u.slice();for(let i=1;i<n;i++){u=hmac(k,u);for(let j=0;j<32;j++)t[j]^=u[j]}return t}
+const crypto={randomBytes:n=>({toString:()=>hex(rnd(n))}),randomInt:n=>C0.getRandomValues(new Uint32Array(1))[0]%n,createHash:()=>({update:s=>({digest:()=>hex(sha256(enc(s)))})})};
+const rid=()=>crypto.randomBytes(8).toString('hex'),sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+const ITER=10000,hp=(s,salt=hex(rnd(16)))=>salt+':'+hex(pbkdf2(String(s),enc(salt),ITER));
+const vp=(s,h)=>{const i=h.indexOf(':'),salt=h.slice(0,i),k=h.slice(i+1),a=hex(pbkdf2(String(s),enc(salt),ITER));let d=a.length^k.length;for(let j=0;j<a.length;j++)d|=a.charCodeAt(j)^(k.charCodeAt(j)||0);return d===0};
+const PROD=false,ADMIN='admin-demo';
+const REG=[{"p":"Hà Nội","c":[["Hoàn Kiếm",21.03,105.85],["Cầu Giấy",21.03,105.79],["Hà Đông",20.96,105.77],["Long Biên",21.04,105.89],["Sơn Tây",21.14,105.5]]},{"p":"Huế","c":[["Huế",16.46,107.59],["Phú Bài",16.4,107.69]]},{"p":"Lai Châu","c":[["Lai Châu",22.4,103.46]]},{"p":"Điện Biên","c":[["Điện Biên Phủ",21.39,103.02]]},{"p":"Sơn La","c":[["Sơn La",21.33,103.91],["Mộc Châu",20.84,104.64]]},{"p":"Lạng Sơn","c":[["Lạng Sơn",21.85,106.76]]},{"p":"Quảng Ninh","c":[["Hạ Long",20.95,107.08],["Cẩm Phả",21.01,107.3],["Móng Cái",21.53,107.97],["Uông Bí",21.04,106.78]]},{"p":"Thanh Hóa","c":[["Thanh Hóa",19.81,105.78],["Sầm Sơn",19.74,105.9],["Bỉm Sơn",20.09,105.86]]},{"p":"Nghệ An","c":[["Vinh",18.68,105.68],["Cửa Lò",18.79,105.72],["Thái Hòa",19.33,105.45]]},{"p":"Hà Tĩnh","c":[["Hà Tĩnh",18.34,105.91],["Hồng Lĩnh",18.53,105.72]]},{"p":"Cao Bằng","c":[["Cao Bằng",22.67,106.26]]},{"p":"Tuyên Quang","c":[["Tuyên Quang",21.82,105.21],["Hà Giang",22.82,104.98]]},{"p":"Lào Cai","c":[["Lào Cai",22.48,103.97],["Yên Bái",21.72,104.9],["Sa Pa",22.34,103.84]]},{"p":"Thái Nguyên","c":[["Thái Nguyên",21.59,105.84],["Bắc Kạn",22.15,105.83],["Sông Công",21.47,105.84]]},{"p":"Phú Thọ","c":[["Việt Trì",21.32,105.4],["Vĩnh Yên",21.31,105.6],["Hòa Bình",20.82,105.34],["Phúc Yên",21.23,105.71]]},{"p":"Bắc Ninh","c":[["Bắc Ninh",21.19,106.07],["Bắc Giang",21.27,106.19],["Từ Sơn",21.12,105.95]]},{"p":"Hưng Yên","c":[["Hưng Yên",20.65,106.05],["Thái Bình",20.45,106.34]]},{"p":"Hải Phòng","c":[["Hải Phòng",20.86,106.68],["Hải Dương",20.94,106.33],["Chí Linh",21.13,106.39],["Đồ Sơn",20.71,106.79]]},{"p":"Ninh Bình","c":[["Ninh Bình",20.25,105.97],["Nam Định",20.43,106.18],["Phủ Lý",20.54,105.91],["Tam Điệp",20.16,105.91]]},{"p":"Quảng Trị","c":[["Đồng Hới",17.47,106.62],["Đông Hà",16.82,107.1]]},{"p":"Đà Nẵng","c":[["Đà Nẵng",16.05,108.21],["Hội An",15.88,108.34],["Tam Kỳ",15.57,108.47]]},{"p":"Quảng Ngãi","c":[["Quảng Ngãi",15.12,108.8],["Kon Tum",14.35,108.0]]},{"p":"Gia Lai","c":[["Quy Nhơn",13.78,109.22],["Pleiku",13.98,108.0],["An Nhơn",13.89,109.11]]},{"p":"Khánh Hòa","c":[["Nha Trang",12.24,109.19],["Phan Rang - Tháp Chàm",11.57,108.99],["Cam Ranh",11.92,109.14]]},{"p":"Lâm Đồng","c":[["Đà Lạt",11.94,108.44],["Phan Thiết",10.93,108.1],["Bảo Lộc",11.55,107.81],["Gia Nghĩa",12.0,107.69]]},{"p":"Đắk Lắk","c":[["Buôn Ma Thuột",12.67,108.04],["Tuy Hòa",13.08,109.3]]},{"p":"TP. Hồ Chí Minh","c":[["TP. Hồ Chí Minh",10.78,106.7],["Thủ Dầu Một",10.99,106.65],["Vũng Tàu",10.35,107.08],["Bà Rịa",10.5,107.17]]},{"p":"Đồng Nai","c":[["Biên Hòa",10.95,106.82],["Đồng Xoài",11.53,106.9],["Long Khánh",10.93,107.24]]},{"p":"Tây Ninh","c":[["Tây Ninh",11.31,106.1],["Tân An",10.53,106.41]]},{"p":"Cần Thơ","c":[["Cần Thơ",10.04,105.78],["Sóc Trăng",9.6,105.97],["Vị Thanh",9.78,105.47]]},{"p":"Vĩnh Long","c":[["Vĩnh Long",10.25,105.97],["Bến Tre",10.24,106.38],["Trà Vinh",9.93,106.34]]},{"p":"Đồng Tháp","c":[["Cao Lãnh",10.46,105.63],["Mỹ Tho",10.36,106.36],["Sa Đéc",10.3,105.76]]},{"p":"Cà Mau","c":[["Cà Mau",9.18,105.15],["Bạc Liêu",9.29,105.72]]},{"p":"An Giang","c":[["Rạch Giá",10.01,105.08],["Long Xuyên",10.37,105.43],["Phú Quốc",10.29,103.98],["Châu Đốc",10.7,105.12]]}];
+let D={p:[],v:[],e:[]};try{D=JSON.parse(localStorage.getItem('ml_art_v1'))||D}catch(e){}if(!D.sk)D.sk={hmac:hex(rnd(32))};
+function save(){try{localStorage.setItem('ml_art_v1',JSON.stringify(D))}catch(e){}}
+const S=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n);
+const num=(v,lo,hi)=>{if(v===null||v===''||v===undefined)return null;v=Number(v);return Number.isFinite(v)&&v>=lo&&v<=hi?v:null};
+const YR=365*864e5,PUB=['age','blood','cond','allergy','contact'];
+const ROLES=['Bác sĩ','Hộ lý','Dược sĩ','Y tá','Điều dưỡng','Tình nguyện viên sơ cứu'];
+const SPECS=['Cấp cứu','Hồi sức','Tim mạch','Ngoại khoa','Nhi khoa','Dược lâm sàng','Nội khoa','Sản khoa','Sơ cứu cơ bản'];
+const LV={GREEN:{t:2,n:6},YELLOW:{t:5,n:15},RED:{t:Infinity,n:Infinity}},RADII=[200,500,1000];
+const ISS={CTD:1,BV:1,TT115:1,DEMO:1},cy=()=>new Date().getFullYear();
+const m97=s=>{let r=0;for(const c of s)r=(r*10+ +c)%97;return r};
+function genCert(i){const y=cy(),n=String(crypto.randomInt(1e6)).padStart(6,'0');return `${i}-${y}-${n}-${String(98-m97(y+n+'00')).padStart(2,'0')}`}
+function checkCert(c){const m=/^([A-Z0-9]{2,5})-(\d{4})-(\d{6})-(\d{2})$/.exec(String(c).trim().toUpperCase());if(!m||!ISS[m[1]]||(m[1]==='DEMO'&&PROD))return null;const y=+m[2];if(y>cy()||y<cy()-3||m97(m[2]+m[3]+m[4])!==1)return null;return m[0]}
+const newProf=(o,rel)=>({id:rid(),name:S(o.name,80),rel,age:num(o.age,0,120),blood:S(o.blood,10),allergy:S(o.allergy,120),cond:S(o.cond,120),contact:S(o.contact,60),notes:S(o.notes,300),pub:{age:true,blood:true,cond:true,allergy:true,contact:true},nonce:rid(),exp:Date.now()+YR,rec:{hist:[],meds:[],treat:[]},ins:{no:'',note:''},log:[]});
+const city=(p,c)=>{const r=REG.find(x=>x.p===p);return r&&r.c.find(x=>x[0]===c)};
+const DUMMY='x:y',sess=new Map(),fails=new Map(),hits=new Map();
+const locked=k=>{const f=fails.get(k);if(f&&Date.now()>f.t){fails.delete(k);return false}return !!f&&f.n>=5};
+const bad=k=>{const f=fails.get(k)||{n:0};f.n++;f.t=Date.now()+9e5;fails.set(k,f)};
+const rate=()=>false;
+setInterval(()=>{const n=Date.now();for(const[k,s]of sess)if(s.exp<n)sess.delete(k);for(const[k,a]of hits)if(!a.some(t=>n-t<36e5))hits.delete(k)},6e5);
+const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const weakPin=p=>/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p);
+class E extends Error{constructor(c,m){super(m);this.c=c}}
+const tokOf=(req,k)=>{const m=(req.headers.cookie||'').split(/;\s*/).find(c=>c.startsWith('ml_'+k+'='));return m?m.slice(m.indexOf('=')+1):''};
+const soft=(req,k)=>{const s=sess.get(sha(tokOf(req,k)));return s&&s.exp>Date.now()&&s.kind===k?s:null};
+const auth=(req,k)=>{const s=soft(req,k);if(!s)throw new E(401,'Chưa đăng nhập hoặc phiên hết hạn');return s};
+const ck=(k,v,age)=>`ml_${k}=${v}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${PROD?'; Secure':''}`;
+const login=(ctx,k,id)=>{const t=crypto.randomBytes(32).toString('hex');sess.set(sha(t),{kind:k,id,exp:Date.now()+432e5});ctx.ck.push(ck(k,t,43200))};
+// ---- QR Medical ID: mã ký số Ed25519, không chứa dữ liệu y tế ----
+const sig=d=>hex(hmac(enc(D.sk.hmac),enc(d)));
+const mkCode=pr=>{const d=[pr.id,pr.nonce,pr.exp.toString(36)].join('.');return 'ML1.'+d+'.'+sig(d)};
+const fp=id=>{for(const a of D.p){const p=a.profiles.find(p=>p.id===id);if(p)return{a,p}}return null};
+function readCode(c){const x=String(c).split('.');if(x.length!==5||x[0]!=='ML1')return{r:'Không phải mã MEDILINK hợp lệ'};if(sig(x.slice(1,4).join('.'))!==x[4])return{r:'Chữ ký số không hợp lệ: mã bị sửa hoặc giả mạo'};if(parseInt(x[3],36)<Date.now())return{r:'Mã đã hết hạn'};const f=fp(x[1]);if(!f)return{r:'Hồ sơ không còn tồn tại'};if(f.p.nonce!==x[2])return{r:'Mã này đã bị thu hồi'};return f}
+const pubOf=pr=>{const o={name:pr.name};for(const k of PUB)if(pr.pub[k])o[k]=pr[k];return o};
+const lg=(pr,who,act)=>{pr.log.push({t:Date.now(),who,act});if(pr.log.length>200)pr.log.shift()};
+const acc=req=>D.p.find(p=>p.id===auth(req,'p').id);
+const own=(req,pid)=>{const a=acc(req),pr=a.profiles.find(p=>p.id===pid);if(!pr)throw new E(404,'Không tìm thấy hồ sơ');return[a,pr]};
+// ---- Điều phối ----
+const fresh=l=>l&&(l.demo||Date.now()-l.t<6e5);
+const busy=v=>D.e.some(e=>e.status!=='done'&&e.parts.some(p=>p.vid===v.id&&p.state!=='done'));
+const stageOf=e=>{const d=Date.now()-e.t;return Math.min(2,Math.max(e.stage||0,d>=18e4?2:d>=6e4?1:0))};
+const dist=(v,e)=>fresh(v.loc)?Math.round(km(v.loc.lat,v.loc.lng,e.lat,e.lng)*1000):null;
+function pool(e){const r=RADII[stageOf(e)];let c=D.v.filter(v=>v.ok&&v.status==='available'&&!busy(v));
+ if(e.level!=='RED')c=c.filter(v=>{const d=dist(v,e);return d!==null&&d<=r});
+ const sc=v=>(e.need.length&&e.need.some(n=>v.specs.includes(n))?0:1)*1e9+(dist(v,e)===null?1e8:dist(v,e));
+ return c.sort((a,b)=>sc(a)-sc(b)).slice(0,LV[e.level].n)}
+const head=e=>e.parts.filter(p=>p.state!=='done').length,target=e=>LV[e.level].t;
+const toM=s=>+s.slice(0,2)*60+ +s.slice(3);
+const onShift=v=>{const d=new Date(Date.now()+252e5),m=d.getUTCHours()*60+d.getUTCMinutes();return v.shifts.some(s=>s.dow===d.getUTCDay()&&toM(s.from)<=m&&m<toM(s.to))};
+const partsOf=e=>e.parts.map(p=>{const v=D.v.find(v=>v.id===p.vid)||{};return{name:v.name||'đã xóa',role:v.role||'',state:p.state}});
+const base=e=>({id:e.id,level:e.level,desc:e.desc,need:e.need,status:e.status,t:e.t,count:head(e),target:e.level==='RED'?'tất cả':target(e),radius:RADII[stageOf(e)],parts:partsOf(e)});
+const tkOk=(req,e)=>!!e.tk&&sha(String(req.headers['x-ticket']||''))===e.tk;
+const mine=(v,e)=>e.parts.some(p=>p.vid===v.id);
+function vview(e,v){const o={...base(e),dist:dist(v,e),mine:mine(v,e)};if(o.mine){const l=e.rloc||e;o.lat=l.lat;o.lng=l.lng;const f=e.pid&&fp(e.pid);if(f)o.patient=pubOf(f.p)}return o}
+async function route(req,url,ip,ctx){
+ const m=req.method,u=url.pathname,q=url.searchParams;let x;
+ if(m!=='GET'){const o=req.headers.origin;if(o){let h;try{h=new URL(o).host}catch{}if(h!==req.headers.host)throw new E(403,'Nguồn yêu cầu không hợp lệ')}
+  if(m==='POST'&&+req.headers['content-length']>0&&!/json/.test(req.headers['content-type']||''))throw new E(415,'Cần Content-Type JSON')}
+ if(m==='GET'&&u==='/api/health')return{ok:true};
+ if(m==='GET'&&u==='/api/meta')return{roles:ROLES,specs:SPECS,levels:Object.keys(LV),radii:RADII};
+ if(m==='GET'&&u==='/api/session'){const p=soft(req,'p'),v=soft(req,'v'),vv=v&&D.v.find(a=>a.id===v.id);return{patient:!!p,volunteer:!!v,verified:!!(vv&&vv.ok)}}
+ if(m==='POST'&&u==='/api/logout'){for(const k of['p','v']){sess.delete(sha(tokOf(req,k)));ctx.ck.push(ck(k,'',0))}return{ok:true}}
+ if(m==='GET'&&u==='/api/coverage'){const c={};D.v.filter(v=>v.ok&&v.pv).forEach(v=>c[v.pv]=(c[v.pv]||0)+1);return c}
+ if(m==='GET'&&u==='/api/nearby'){if(rate('nb'+ip,30,6e4))throw new E(429,'Quá nhiều yêu cầu');const lat=num(q.get('lat'),-90,90),lng=num(q.get('lng'),-180,180),r=RADII.includes(+q.get('r'))?+q.get('r'):200,need=q.get('need');
+  if(lat==null||lng==null)throw new E(400,'Cần vị trí');const o={total:0,radius:r,byRole:{}};
+  D.v.filter(v=>v.ok&&v.status==='available'&&!busy(v)&&fresh(v.loc)&&km(v.loc.lat,v.loc.lng,lat,lng)*1000<=r&&(!need||v.specs.includes(need))).forEach(v=>{o.total++;o.byRole[v.role]=(o.byRole[v.role]||0)+1});return o}
+ // --- tài khoản & hồ sơ ---
+ if(m==='POST'&&u==='/api/patients'){if(rate('pc'+ip,10,36e5))throw new E(429,'Quá nhiều yêu cầu');const b=await body(req);
+  if(!S(b.name,80)||!S(b.contact,60)||!/^\d{6,8}$/.test(b.pin||'')||weakPin(b.pin))throw new E(400,'Cần tên, liên hệ và PIN 6-8 số không quá dễ đoán (không dùng 123456, 000000…)');
+  const a={id:rid(),pin:hp(b.pin),profiles:[newProf(b,'bản thân')]};D.p.push(a);save();return{id:a.id}}
+ if(m==='POST'&&u==='/api/patients/login'){const b=await body(req),k='p'+S(b.id,32);if(locked(k))throw new E(429,'Tạm khóa 15 phút do sai PIN nhiều lần');
+  const a=D.p.find(p=>p.id===b.id),ok=vp(String(b.pin||''),a?a.pin:DUMMY);if(!a||!ok){bad(k);throw new E(401,'Sai mã hồ sơ hoặc PIN')}fails.delete(k);login(ctx,'p',a.id);return{ok:true}}
+ if(u==='/api/me'&&m==='GET'){const a=acc(req);return{id:a.id,profiles:a.profiles.map(p=>({id:p.id,name:p.name,rel:p.rel,pub:p.pub}))}}
+ if(u==='/api/me/profiles'&&m==='POST'){const a=acc(req),b=await body(req);if(a.profiles.length>=10)throw new E(400,'Tối đa 10 hồ sơ');if(!S(b.name,80)||!S(b.contact,60))throw new E(400,'Cần tên và liên hệ khẩn cấp');
+  const p=newProf(b,S(b.rel,30)||'người phụ thuộc');a.profiles.push(p);lg(p,'người quản lý','tạo hồ sơ người phụ thuộc');save();return{id:p.id}}
+ if(u==='/api/me/patient'&&m==='DELETE'){const s=auth(req,'p');D.p=D.p.filter(p=>p.id!==s.id);save();sess.delete(sha(tokOf(req,'p')));ctx.ck.push(ck('p','',0));return{ok:true}}
+ if((x=u.match(/^\/api\/me\/profiles\/(\w+)(?:\/([\w/]+))?$/))){const[a,pr]=own(req,x[1]),sub=x[2]||'';
+  if(!sub&&m==='GET'){lg(pr,'chủ hồ sơ','xem hồ sơ riêng');save();const{id,name,rel,age,blood,allergy,cond,contact,notes,pub,rec,exp}=pr;return{id,name,rel,age,blood,allergy,cond,contact,notes,pub,rec,exp}}
+  if(sub==='qr'&&m==='GET')return{code:mkCode(pr)};
+  if(sub==='qr/revoke'&&m==='POST'){pr.nonce=rid();pr.exp=Date.now()+YR;lg(pr,'chủ hồ sơ','thu hồi và cấp lại mã QR');save();return{code:mkCode(pr)}}
+  if(sub==='consent'&&m==='POST'){const b=await body(req);for(const k of PUB)if(typeof b[k]==='boolean')pr.pub[k]=b[k];lg(pr,'chủ hồ sơ','đổi quyền công khai: '+(PUB.filter(k=>pr.pub[k]).join(',')||'không'));save();return{pub:pr.pub}}
+  if(sub==='record'&&m==='POST'){const b=await body(req),t=S(b.text,300);if(!pr.rec[b.kind]||!t)throw new E(400,'Loại hoặc nội dung không hợp lệ');if(pr.rec[b.kind].length>=200)throw new E(400,'Đã đầy');pr.rec[b.kind].push({t:Date.now(),text:t});lg(pr,'chủ hồ sơ','thêm mục '+b.kind);save();return{ok:true}}
+  if(sub==='log'&&m==='GET')return pr.log.slice(-100).reverse();
+  if(sub==='insurance/unlock'&&m==='POST'){const b=await body(req),k='i'+a.id;if(locked(k))throw new E(429,'Tạm khóa 15 phút do sai PIN');if(!vp(String(b.pin||''),a.pin)){bad(k);lg(pr,'chủ hồ sơ','nhập sai PIN bảo hiểm');save();throw new E(401,'Sai PIN')}fails.delete(k);auth(req,'p').ins=Date.now()+3e5;lg(pr,'chủ hồ sơ','mở khóa bảo hiểm 5 phút');save();return{ok:true}}
+  if(sub==='insurance'){const s=auth(req,'p');if(!s.ins||s.ins<Date.now())throw new E(403,'Cần nhập lại PIN để truy cập bảo hiểm');
+   if(m==='GET'){lg(pr,'chủ hồ sơ','xem bảo hiểm');save();return pr.ins}
+   if(m==='POST'){const b=await body(req);if(!/^[A-Za-z0-9]{10,15}$/.test(b.no||''))throw new E(400,'Mã BHYT gồm 10-15 chữ/số');pr.ins={no:b.no.toUpperCase(),note:S(b.note,120)};lg(pr,'chủ hồ sơ','cập nhật bảo hiểm');save();return{ok:true}}}
+  throw new E(404,'Không tìm thấy')}
+ if(m==='GET'&&(x=u.match(/^\/api\/scan\/([\w.-]{1,300})$/))){if(rate('sc'+ip,60,6e4))throw new E(429,'Quét quá nhanh');const r=readCode(x[1]);if(!r.p)throw new E(404,r.r);lg(r.p,'người quét ẩn danh','quét mã công khai');save();return pubOf(r.p)}
+ // --- tình nguyện viên ---
+ if(m==='POST'&&u==='/api/volunteers'){if(rate('vr'+ip,10,36e5))throw new E(429,'Quá nhiều yêu cầu');const b=await body(req),c=city(b.province,b.city),lat=num(b.lat,-90,90),lng=num(b.lng,-180,180),pw=String(b.password||''),cert=checkCert(b.cert||''),specs=Array.isArray(b.specs)?b.specs:[];
+  if(!S(b.name,80)||!/^[0-9+ ]{9,14}$/.test(b.phone||'')||!cert||pw.length<10||pw.length>100||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)||!c||lat==null||lng==null||!ROLES.includes(b.role)||specs.length>5||specs.some(s=>!SPECS.includes(s)))throw new E(400,'Thông tin không hợp lệ: cần chức danh, chuyên ngành hợp lệ, mã chứng chỉ đúng (vd CTD-2026-123456-NN), tỉnh/thành phố, vị trí, mật khẩu ≥10 ký tự gồm chữ và số');
+  if(D.v.some(v=>v.phone===b.phone))throw new E(409,'Số điện thoại đã đăng ký');if(D.v.some(v=>v.cert===cert))throw new E(409,'Mã chứng chỉ đã được dùng cho tài khoản khác');
+  D.v.push({id:rid(),name:S(b.name,80),phone:b.phone,cert,pw:hp(pw),pv:b.province,ct:b.city,lat:+lat.toFixed(2),lng:+lng.toFixed(2),ok:false,role:b.role,specs:[...new Set(specs)],skills:S(b.skills,200),status:'offline',shifts:[],loc:null});save();return{ok:true}}
+ if(m==='POST'&&u==='/api/volunteers/login'){const b=await body(req),k='v'+S(b.phone,20);if(locked(k))throw new E(429,'Tạm khóa 15 phút');
+  const v=D.v.find(v=>v.phone===b.phone),ok=vp(String(b.password||''),v?v.pw:DUMMY);if(!v||!ok){bad(k);throw new E(401,'Sai số điện thoại hoặc mật khẩu')}fails.delete(k);login(ctx,'v',v.id);return{verified:v.ok}}
+ if(u.startsWith('/api/me/volunteer')){const v=D.v.find(v=>v.id===auth(req,'v').id);
+  if(u==='/api/me/volunteer'&&m==='GET')return{name:v.name,role:v.role,specs:v.specs,skills:v.skills,status:v.status,shifts:v.shifts,verified:v.ok,sharing:!!fresh(v.loc),onShift:onShift(v),busy:busy(v)};
+  if(u==='/api/me/volunteer'&&m==='DELETE'){D.e.forEach(e=>{e.parts=e.parts.filter(p=>p.vid!==v.id);if(e.status==='staffed'&&head(e)<target(e))e.status='open'});D.v=D.v.filter(a=>a.id!==v.id);save();sess.delete(sha(tokOf(req,'v')));ctx.ck.push(ck('v','',0));return{ok:true}}
+  if(u==='/api/me/volunteer/status'&&m==='POST'){const b=await body(req);if(!['available','busy','offline'].includes(b.status))throw new E(400,'Trạng thái không hợp lệ');if(b.status==='available'&&!v.ok)throw new E(403,'Chưa được xác minh');v.status=b.status;save();return{status:v.status}}
+  if(u==='/api/me/volunteer/shifts'&&m==='POST'){const b=await body(req),sh=Array.isArray(b.shifts)?b.shifts:null;if(!sh||sh.length>14||sh.some(s=>!Number.isInteger(s.dow)||s.dow<0||s.dow>6||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.from)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.to)||s.from>=s.to))throw new E(400,'Lịch trực không hợp lệ (tối đa 14 ca, giờ bắt đầu < giờ kết thúc)');v.shifts=sh.map(s=>({dow:s.dow,from:s.from,to:s.to}));save();return{shifts:v.shifts}}
+  if(u==='/api/me/volunteer/location'&&m==='POST'){const b=await body(req),lat=num(b.lat,-90,90),lng=num(b.lng,-180,180);if(lat==null||lng==null)throw new E(400,'Vị trí không hợp lệ');v.loc={lat,lng,t:Date.now()};return{ok:true}}
+  if(u==='/api/me/volunteer/location/stop'&&m==='POST'){v.loc=null;return{ok:true}}}
+ if(u.startsWith('/api/admin/')){const a=String(req.headers['x-admin-key']||''),k=ADMIN;if(locked('a'+ip))throw new E(429,'Tạm khóa');
+  if(!ADMIN||a!==k){bad('a'+ip);throw new E(403,'Sai khóa quản trị')}
+  if(m==='GET'&&u==='/api/admin/volunteers')return D.v.map(v=>({id:v.id,name:v.name,phone:v.phone,cert:v.cert,role:v.role,specs:v.specs,pv:v.pv,ct:v.ct,ok:v.ok}));
+  if(m==='POST'&&(x=u.match(/^\/api\/admin\/volunteers\/(\w+)\/verify$/))){const v=D.v.find(v=>v.id===x[1]);if(!v)throw new E(404,'Không tìm thấy');v.ok=true;save();return{ok:true}}}
+ // --- cấp cứu ---
+ if(m==='POST'&&u==='/api/emergencies'){if(rate('em'+ip,10,36e5))throw new E(429,'Quá nhiều yêu cầu cấp cứu');const b=await body(req),lat=num(b.lat,-90,90),lng=num(b.lng,-180,180),lv=String(b.level||'').toUpperCase(),desc=S(b.desc,300);
+  if(!LV[lv]||lat==null||lng==null||desc.length<3)throw new E(400,'Cần mức độ (GREEN/YELLOW/RED), mô tả và vị trí');
+  let pid=null;if(b.code){const r=readCode(b.code);if(r.p)pid=r.p.id}
+  const tk=rid()+rid(),e={id:rid(),level:lv,desc,need:(Array.isArray(b.need)?b.need:[]).filter(n=>SPECS.includes(n)).slice(0,3),lat,lng,pv:city(b.province,b.city)?b.province:'',pid,status:'open',parts:[],msgs:[],stage:0,tk:sha(tk),t:Date.now(),rloc:null};
+  D.e.push(e);if(pid)lg(fp(pid).p,'ca cấp cứu','hồ sơ được đính kèm vào một ca cấp cứu');save();ping(e);return{id:e.id,ticket:tk,radius:RADII[stageOf(e)],notified:pool(e).length}}
+ if(m==='GET'&&u==='/api/emergencies'){const v=D.v.find(v=>v.id===auth(req,'v').id);if(!v.ok)throw new E(403,'Tài khoản chưa được xác minh');
+  return D.e.filter(e=>mine(v,e)||(e.status==='open'&&pool(e).includes(v))).sort((a,b)=>b.t-a.t).map(e=>vview(e,v))}
+ if((x=u.match(/^\/api\/emergencies\/(\w+)(?:\/(\w+))?$/))){const e=D.e.find(e=>e.id===x[1]);if(!e)throw new E(404,'Không tìm thấy ca');const sub=x[2]||'',rq=tkOk(req,e),vs=soft(req,'v'),v=vs&&D.v.find(v=>v.id===vs.id);
+  if(!sub&&m==='GET'){if(rq)return{...base(e),role:'requester',msgs:e.msgs.slice(-100)};if(v&&mine(v,e))return{...vview(e,v),role:'volunteer',msgs:e.msgs.slice(-100)};throw new E(401,'Cần mã theo dõi ca hoặc là người tham gia ca')}
+  if(sub==='accept'&&m==='POST'){if(!v||!v.ok)throw new E(401,'Cần tình nguyện viên đã xác minh');if(mine(v,e))throw new E(409,'Bạn đã nhận ca này');
+   if(e.status!=='open')throw new E(409,'Ca đã đủ người hoặc đã đóng');if(busy(v))throw new E(409,'Bạn đang xử lý một ca khác');if(v.status!=='available'||!pool(e).includes(v))throw new E(403,'Ca này không nằm trong phạm vi hỗ trợ của bạn');
+   e.parts.push({vid:v.id,state:'accepted',t:Date.now()});if(e.level!=='RED'&&head(e)>=target(e))e.status='staffed';save();ping(e);return{ok:true}}
+  if(sub==='progress'&&m==='POST'){if(!v||!mine(v,e))throw new E(403,'Không phải ca của bạn');const b=await body(req),O=['accepted','en_route','on_scene','done'],p=e.parts.find(p=>p.vid===v.id);
+   if(e.status==='done'||!O.includes(b.state)||O.indexOf(b.state)<=O.indexOf(p.state))throw new E(400,'Chuyển trạng thái không hợp lệ');p.state=b.state;save();ping(e);return{state:p.state}}
+  if(sub==='messages'&&m==='POST'){if(!rq&&!(v&&mine(v,e)))throw new E(403,'Không có quyền nhắn trong ca này');if(rate('ms'+ip,60,6e4))throw new E(429,'Nhắn quá nhanh');const t=S((await body(req)).text,300);if(!t)throw new E(400,'Tin nhắn trống');
+   if(e.msgs.length>=300)e.msgs.shift();e.msgs.push({t:Date.now(),from:rq?'Người gặp nạn':v.name+' ('+v.role+')',text:t});save();ping(e);return{ok:true}}
+  if(sub==='location'&&m==='POST'){if(!rq)throw new E(403,'Chỉ người tạo ca được chia sẻ vị trí');const b=await body(req),lat=num(b.lat,-90,90),lng=num(b.lng,-180,180);if(lat==null||lng==null)throw new E(400,'Vị trí không hợp lệ');e.rloc={lat,lng,t:Date.now()};ping(e);return{ok:true}}
+  if(sub==='expand'&&m==='POST'){if(!rq)throw new E(403,'Chỉ người tạo ca được mở rộng phạm vi');e.stage=Math.min(2,stageOf(e)+1);save();ping(e);return{radius:RADII[stageOf(e)],notified:pool(e).length}}
+  if(sub==='close'&&m==='POST'){if(!rq&&!(v&&mine(v,e)))throw new E(403,'Không có quyền đóng ca');e.status='done';e.parts.forEach(p=>p.state='done');save();ping(e);return{ok:true}}
+  throw new E(404,'Không tìm thấy')}
+ throw new E(404,'Không tìm thấy');
+}
+
+const body=async r=>r.body||{};
+const bus=new Set();window.WebSocket=class{constructor(){this.onmessage=null;this.onclose=null;bus.add(this)}close(){bus.delete(this)}};
+const ping=()=>setTimeout(()=>bus.forEach(w=>w.onmessage&&w.onmessage({data:'{}'})),50);
+const jar={},oldFetch=window.fetch&&window.fetch.bind(window);
+window.fetch=async(u,o={})=>{
+ if(u==='/regions.json')return new Response(JSON.stringify(REG),{headers:{'Content-Type':'application/json'}});
+ if(!String(u).startsWith('/api/'))return oldFetch(u,o);
+ const url=new URL(u,'http://x'),h={};for(const[k,v]of Object.entries(o.headers||{}))h[k.toLowerCase()]=v;
+ h.cookie=Object.entries(jar).map(([k,v])=>k+'='+v).join('; ');h['content-length']=o.body?String(o.body.length):'0';
+ const req={method:o.method||'GET',headers:h,body:o.body?JSON.parse(o.body):{}},ctx={ck:[]};let code=200,out;
+ try{out=await route(req,url,'local',ctx)}catch(e){code=e.c||500;out={error:e.c?e.message:'Lỗi: '+e.message};if(!e.c)console.error(e)}
+ for(const c of ctx.ck){const[kv]=c.split(';'),i=kv.indexOf('='),k=kv.slice(0,i),v=kv.slice(i+1);v?jar[k]=v:delete jar[k]}
+ return new Response(JSON.stringify(out),{status:code,headers:{'Content-Type':'application/json'}})};
+window.__ml={genCert,_t:{sha:s=>hex(sha256(enc(s))),hp,vp},
+ reset(){D={p:[],v:[],e:[],sk:D.sk};save();for(const k in jar)delete jar[k]},
+ seed(lat,lng,pv,ct){const a={id:rid(),pin:hp('482916'),profiles:[newProf({name:'Nguyễn Văn Mẫu',age:34,blood:'O',allergy:'Penicillin',cond:'Hen suyễn',contact:'0900000000',notes:'Ghi chú riêng mẫu'},'bản thân')]};D.p.push(a);
+  [['Bác sĩ',['Cấp cứu','Tim mạch'],50],['Y tá',['Cấp cứu'],110],['Điều dưỡng',['Sơ cứu cơ bản'],170],['Dược sĩ',['Dược lâm sàng'],450],['Hộ lý',['Sơ cứu cơ bản'],890],['Tình nguyện viên sơ cứu',['Sơ cứu cơ bản'],null]].forEach((r,i)=>{const ph='091100000'+(i+1);if(D.v.some(v=>v.phone===ph))return;
+   D.v.push({id:rid(),name:'TNV mẫu '+(i+1),phone:ph,cert:genCert('DEMO'),pw:hp('Demo123456'),pv:pv||'',ct:ct||'',lat:+lat.toFixed(2),lng:+lng.toFixed(2),ok:true,role:r[0],specs:r[1],skills:'',status:'available',shifts:[],loc:r[2]==null?null:{lat:lat+r[2]/111000,lng,t:Date.now(),demo:true}})});
+  save();return{pid:a.id}}};
+})();
+
+</script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},ss=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let R=[],M={roles:[],specs:[]},SS={},tab='f',loc=null,sel={pv:'',ct:''},locMsg='Chưa chọn vị trí',ak='',cov={},T0=sg('ml_t'),WS=null,wsKey='',tmr=null,watch=null,lastPost=0,
+ui={step:T0?3:1,sc:null,code:'',lvl:'YELLOW',near:'',em:[],vme:null,adm:[],me:null,pid:null,pd:null,log:null,insOk:false,ins:null,qr:'',emg:null,chat:null,chatD:null};
+const LVN={GREEN:'Xanh lá – nhẹ',YELLOW:'Vàng – nặng',RED:'Đỏ – nguy kịch'},LVT={GREEN:'1–2 người',YELLOW:'1–5 người',RED:'toàn bộ TNV có thể'},ST={open:'Đang tìm người',staffed:'Đã đủ người',done:'Đã đóng'},PS={accepted:'Đã nhận',en_route:'Đang di chuyển',on_scene:'Đã có mặt',done:'Hoàn tất'},KEYS={age:'Tuổi',blood:'Nhóm máu',cond:'Bệnh nền',allergy:'Dị ứng',contact:'Liên hệ khẩn cấp'};
+const DOW=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'],tm=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3800)}
+async function api(m,u,b,h){const r=await fetch('/api'+u,{method:m,headers:Object.assign({'Content-Type':'application/json'},h||{}),body:b?JSON.stringify(b):undefined});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||'Lỗi '+r.status);return d}
+const TK=()=>T0?{'x-ticket':T0.tk}:{},go=async f=>{try{await f()}catch(e){toast(e.message)}};
+const opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''),fld=(l,n,x='')=>`<label>${l}</label><input name="${n}" ${x}>`;
+const lv=l=>`<span class="lv lv-${esc(l)}">${esc(l)}</span>`,chks=(a,p)=>`<div class="chk">${a.map((s,i)=>`<label><input type="checkbox" name="${p}${i}" value="${esc(s)}"> ${esc(s)}</label>`).join('')}</div>`;
+const picked=(f,p,a)=>a.filter((s,i)=>f[p+i]);
+function locBar(){const cs=(R.find(x=>x.p===sel.pv)||{c:[]}).c.map(c=>c[0]);$('#locbar').innerHTML=`<select id="pv" aria-label="Tỉnh/thành phố"><option value="">Chọn tỉnh/thành</option>${opt(R.map(x=>x.p),sel.pv)}</select><select id="ct" aria-label="Thành phố/khu vực" ${sel.pv?'':'disabled'}><option value="">Chọn thành phố</option>${opt(cs,sel.ct)}</select><button data-a="gps">📍 GPS</button><span class="${loc?'ok':'wn'}">${esc(locMsg)}</span>`}
+function gps(){if(!navigator.geolocation){locMsg='Không hỗ trợ định vị. Hãy chọn tỉnh và thành phố.';return locBar()}locMsg='Đang lấy vị trí…';locBar();navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lng:p.coords.longitude};locMsg='Đã lấy GPS'+(sel.ct?' (giữ '+sel.ct+')':'');locBar()},e=>{locMsg=(e.code===1?'Bạn đã từ chối quyền vị trí. ':'Không lấy được vị trí. ')+'Hãy chọn tỉnh và thành phố.';locBar()},{timeout:8000,maximumAge:6e4})}
+function share(on){if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}if(!on||!navigator.geolocation)return render();
+ watch=navigator.geolocation.watchPosition(p=>{if(Date.now()-lastPost<15e3)return;lastPost=Date.now();const b={lat:p.coords.latitude,lng:p.coords.longitude};
+  (tab==='c'?api('POST','/me/volunteer/location',b):T0?api('POST','/emergencies/'+T0.id+'/location',b,TK()):Promise.resolve()).catch(()=>{})},()=>{toast('Không lấy được vị trí để chia sẻ');watch=null;render()},{enableHighAccuracy:true});render()}
+const chat=(msgs,id)=>`<div class="msgs">${(msgs||[]).map(m=>`<div><b>${esc(m.from)}</b> <span class="mu">${tm(m.t)}</span><br>${esc(m.text)}</div>`).join('')||'<span class="mu">Chưa có tin nhắn.</span>'}</div><form data-f="msg" data-id="${id}"><div class="row"><input name="text" maxlength="300" required placeholder="Nhắn trong ca…" autocomplete="off"><button class="pri">Gửi</button></div></form>`;
+const parts=e=>e.parts.map(p=>`<div>${esc(p.role)} ${esc(p.name)}: <b>${PS[p.state]}</b></div>`).join('')||'<span class="mu">Chưa có ai nhận.</span>';
+const NEXT={accepted:['en_route','Bắt đầu di chuyển'],en_route:['on_scene','Đã có mặt'],on_scene:['done','Hoàn tất phần việc']};
+const V={
+d:()=>`<section class="card"><h2>Bản chạy thử trực tuyến</h2><p class="mu">Toàn bộ chạy ngay trong trình duyệt của bạn: dữ liệu lưu cục bộ, không gửi đi đâu. Dùng để trải nghiệm các luồng; bản có máy chủ dùng cho nhiều thiết bị.</p><div class="row"><button class="pri" data-a="seed">Nạp 6 TNV mẫu quanh vị trí đang chọn</button><button class="warn" data-a="wipe">Xóa toàn bộ dữ liệu</button></div><p>${ui.seed||''}</p><p class="mu">Cách thử: (1) chọn tỉnh/thành và thành phố ở thanh trên, (2) nạp TNV mẫu, (3) tab Cấp cứu: gửi ca, (4) tab TNV: đăng nhập 0911000001 / Demo123456, (5) tab Nhận ca. Khóa quản trị demo: <code>admin-demo</code>.</p></section>`,
+f:()=>{const st=ui.step,stp=`<div class="steps">${['Quét mã','Tình trạng','Theo dõi'].map((x,i)=>`<span class="${st===i+1?'on':st>i+1?'done':''}">${i+1}. ${x}</span>`).join('')}</div>`,s=ui.sc;
+ if(st===1)return stp+`<section class="card"><h2>Quét mã QR y tế (không bắt buộc)</h2><p class="mu">Quét mã chỉ để xem thông tin y tế người gặp nạn cho phép chia sẻ. Việc này <b>không tự gọi cấp cứu</b>.</p><div class="row"><input id="tok" placeholder="Dán mã hoặc liên kết MEDILINK" value="${esc(ui.code)}"><button class="pri" data-a="scan">Kiểm tra</button></div>${'BarcodeDetector' in window?`<p><button data-a="cam">${ui.cam?'Tắt camera':'📷 Quét bằng camera'}</button></p><video id="vid" playsinline muted ${ui.cam?'':'hidden'}></video>`:''}
+ ${s?(s.ok?`<div class="badge">✔ Mã xác thực: chữ ký số đúng, còn hạn, chưa thu hồi</div><p><b>${esc(s.d.name)}</b>${Object.keys(KEYS).filter(k=>s.d[k]!=null).map(k=>`<br>${KEYS[k]}: ${esc(s.d[k])||'không ghi'}`).join('')}</p><p class="mu">Chỉ hiện các mục chủ hồ sơ đồng ý chia sẻ.</p>`:`<p class="err">✖ ${esc(s.e)}</p>`):''}
+ <div class="row"><button class="pri" data-a="next">${s&&s.ok?'Dùng hồ sơ này, ghi tình trạng':'Ghi tình trạng cấp cứu'}</button><a href="tel:115"><button type="button" class="warn">📞 Gọi 115</button></a></div></section>`;
+ if(st===2)return stp+`<section class="card"><h2>Ghi tình trạng cấp cứu</h2>${s&&s.ok?`<p class="ok">Đính kèm hồ sơ đã xác thực: <b>${esc(s.d.name)}</b></p>`:''}<form data-f="em"><label>Mức độ</label><div class="tri">${['GREEN','YELLOW','RED'].map(l=>`<button type="button" data-a="lvl" data-id="${l}" class="${l} ${ui.lvl===l?'sel':''}">${l}<br><small>${LVN[l].split('–')[1]}</small></button>`).join('')}</div><p class="mu">Mục tiêu nhân lực: ${LVT[ui.lvl]}.</p>
+ <label>Mô tả thương tích / tình trạng</label><textarea name="desc" required minlength=3 rows=3 maxlength=300></textarea><label>Cần chuyên môn (không bắt buộc)</label>${chks(M.specs,'n')}<p class="mu">Vị trí: chọn tỉnh/thành, thành phố hoặc dùng GPS (GPS chính xác hơn cho phạm vi 200m).</p>
+ <p><button type="button" data-a="near">Xem người hỗ trợ gần (200m)</button> <span class="mu">${esc(ui.near)}</span></p><div class="row"><button type="button" data-a="back">Quay lại</button><button class="pri">Gửi yêu cầu</button></div></form></section>`;
+ const e=ui.emg;return stp+(e?`<section class="card"><h2>${lv(e.level)} ${ST[e.status]}</h2><p>${esc(e.desc)}<br><span class="mu">Tạo lúc ${tm(e.t)} · phạm vi ${e.radius}m${e.level==='RED'?' (RED: báo toàn bộ TNV)':''} · nhận ${e.count}/${e.target}</span></p><b>Người tham gia</b><div>${parts(e)}</div>${chat(e.msgs,e.id)}
+ <div class="row">${e.status!=='done'?`<button data-a="expand">Mở rộng phạm vi</button><button data-a="shareloc">${watch!=null?'Dừng chia sẻ vị trí':'📍 Chia sẻ vị trí trực tiếp'}</button><button class="warn" data-a="close">Đóng ca</button>`:''}<button data-a="again">Ca mới</button></div>
+ <p><a href="tel:115">📞 Gọi 115</a> · <a href="sms:115?body=${encodeURIComponent('CẤP CỨU '+e.level+': '+e.desc+(loc?' https://maps.google.com/?q='+loc.lat+','+loc.lng:''))}">✉ SMS dự phòng</a></p></section>`:`<p class="mu">Đang tải ca…</p>`)+`<section class="card"><h2>Phủ sóng: ${Object.keys(cov).length}/34 tỉnh, thành</h2><p class="mu">${Object.keys(cov).map(k=>esc(k)+' ('+cov[k]+')').join(', ')||'Chưa có TNV đã xác minh.'}</p></section>`},
+c:()=>{if(!SS.volunteer)return '<p class="mu">Đăng nhập tình nguyện viên ở tab TNV.</p>';if(!SS.verified)return '<p class="wn">Tài khoản chưa được xác minh nên chưa nhận được ca.</p>';const v=ui.vme||{};
+ return `<section class="card"><h2>Trạng thái của tôi</h2><p>${esc(v.role)} · ${v.onShift?'<span class="ok">đang trong ca trực</span>':'ngoài ca trực'}${v.busy?' · <span class="wn">đang xử lý ca</span>':''}</p><div class="row">${[['available','Sẵn sàng'],['busy','Bận'],['offline','Không hoạt động']].map(([k,l])=>`<button data-a="status" data-id="${k}" class="${v.status===k?'on':''}">${l}</button>`).join('')}</div><p><button data-a="shareloc">${watch!=null?'Dừng chia sẻ vị trí':'📍 Chia sẻ vị trí để được điều phối (200m–1km)'}</button></p></section>
+ <section class="card"><h2>Ca cấp cứu dành cho bạn</h2>${ui.em.map(e=>`<div style="margin-bottom:14px">${lv(e.level)} <b>${esc(e.desc)}</b><br><span class="mu">${ST[e.status]} · ${tm(e.t)} · ${e.dist==null?'không rõ khoảng cách':e.dist+' m'} · nhận ${e.count}/${e.target}${e.need.length?' · cần '+esc(e.need.join(', ')):''}</span><div>${parts(e)}</div>${e.mine&&e.lat?`<div class="mu">Vị trí: <a href="https://www.google.com/maps?q=${e.lat},${e.lng}" target="_blank" rel="noopener noreferrer">mở bản đồ</a></div>`:''}${e.patient?`<div><b>Hồ sơ y tế (đã xác thực):</b> ${esc(e.patient.name)}${Object.keys(KEYS).filter(k=>e.patient[k]!=null).map(k=>`, ${KEYS[k]}: ${esc(e.patient[k])||'không ghi'}`).join('')}</div>`:''}
+ <div class="row">${!e.mine&&e.status==='open'?`<button class="pri" data-a="accept" data-id="${e.id}">Nhận ca</button>`:''}${e.mine&&e.status!=='done'?`${(()=>{const me=e.parts.find(p=>p.name===v.name),n=me&&NEXT[me.state];return n?`<button class="pri" data-a="prog" data-id="${e.id}" data-s="${n[0]}">${n[1]}</button>`:''})()}<button data-a="chat" data-id="${e.id}">Chat</button><button class="warn" data-a="vclose" data-id="${e.id}">Đóng ca</button>`:''}</div>${ui.chat===e.id&&ui.chatD?chat(ui.chatD.msgs,e.id):''}</div>`).join('')||'<p class="mu">Chưa có ca trong phạm vi của bạn. Hãy bật "Sẵn sàng" và chia sẻ vị trí.</p>'}</section>`},
+p:()=>{if(!SS.patient)return `<section class="card"><h2>Tạo tài khoản & hồ sơ y tế</h2><form data-f="pat">${fld('Họ tên','name','required maxlength=80')}${fld('Tuổi','age','type=number min=0 max=120')}${fld('PIN (6-8 số, không dùng 123456, 000000…)','pin','required pattern="[0-9]{6,8}" inputmode=numeric type=password autocomplete=new-password')}<label>Nhóm máu</label><select name="blood"><option>A</option><option>B</option><option>AB</option><option>O</option><option>Chưa rõ</option></select>${fld('Dị ứng','allergy','maxlength=120')}${fld('Bệnh nền','cond','maxlength=120')}${fld('Liên hệ khẩn cấp','contact','required maxlength=60')}<label>Ghi chú riêng</label><textarea name="notes" rows=2 maxlength=300></textarea><p class="mu">Dữ liệu được mã hóa khi lưu. Mã QR chỉ chứa mã ký số, không chứa dữ liệu y tế.</p><button class="pri">Tạo hồ sơ</button></form></section><section class="card"><h2>Đăng nhập</h2><form data-f="plogin">${fld('Mã tài khoản','id','required autocomplete=off')}${fld('PIN','pin','required type=password autocomplete=current-password')}<button class="pri">Đăng nhập</button></form></section>`;
+ const me=ui.me||{profiles:[]},d=ui.pd;
+ return `<section class="card"><h2>Tài khoản <code>${esc(me.id)}</code></h2><div class="chips">${me.profiles.map(p=>`<button data-a="pick" data-id="${p.id}" class="${ui.pid===p.id?'on':''}">${esc(p.name)} (${esc(p.rel)})</button>`).join('')}</div><div class="row"><button data-a="plogout">Đăng xuất</button><button class="warn" data-a="pdel">Xóa tài khoản</button></div></section>
+ ${d?`<section class="card"><h2>Mã QR của ${esc(d.name)}</h2><div class="row"><button data-a="showqr">Hiện QR</button><button class="warn" data-a="revoke">Thu hồi & cấp mã mới</button></div>${ui.qr?`<div class="qr" id="qr"></div><br><code>${esc(ui.qr)}</code>`:''}</section>
+ <section class="card"><h2>Thông tin công khai khi quét QR</h2><p class="mu">Họ tên luôn hiện. Bật/tắt các mục còn lại:</p><div class="chk">${Object.keys(KEYS).map(k=>`<label><input type="checkbox" data-c="${k}" ${d.pub[k]?'checked':''}> ${KEYS[k]}: ${esc(d[k])||'(trống)'}</label>`).join('')}</div></section>
+ <section class="card"><h2>Hồ sơ riêng</h2><p class="mu">Ghi chú: ${esc(d.notes)||'(trống)'}</p>${[['hist','Tiền sử / lịch sử điều trị'],['meds','Thuốc đang dùng'],['treat','Điều trị']].map(([k,l])=>`<b>${l}</b>${d.rec[k].map(r=>`<div class="mu">${new Date(r.t).toLocaleDateString('vi-VN')}: ${esc(r.text)}</div>`).join('')||'<div class="mu">(trống)</div>'}`).join('')}<form data-f="rec"><div class="row"><select name="kind" style="width:auto"><option value="hist">Tiền sử/điều trị</option><option value="meds">Thuốc</option><option value="treat">Điều trị</option></select><input name="text" maxlength=300 required placeholder="Nội dung" autocomplete="off"><button class="pri">Thêm</button></div></form></section>
+ <section class="card"><h2>Bảo hiểm y tế (cần PIN)</h2>${ui.insOk?`<p>Mã BHYT: <b>${esc(ui.ins&&ui.ins.no)||'(chưa có)'}</b> ${esc(ui.ins&&ui.ins.note)}</p><form data-f="ins"><div class="row"><input name="no" placeholder="Mã BHYT (10-15 ký tự)" required pattern="[A-Za-z0-9]{10,15}"><input name="note" placeholder="Ghi chú" maxlength=120><button class="pri">Lưu</button></div></form>`:`<div class="row"><input id="ipin" type="password" placeholder="Nhập lại PIN" autocomplete="off"><button class="pri" data-a="unlock">Mở khóa 5 phút</button></div>`}</section>
+ <section class="card"><h2>Nhật ký truy cập & thay đổi</h2><button data-a="log">Tải nhật ký</button>${(ui.log||[]).map(l=>`<div class="mu">${new Date(l.t).toLocaleString('vi-VN')} · ${esc(l.who)}: ${esc(l.act)}</div>`).join('')}</section>`:''}
+ <section class="card"><h2>Thêm người phụ thuộc</h2><form data-f="dep">${fld('Họ tên','name','required maxlength=80')}${fld('Quan hệ (con, cha, mẹ…)','rel','maxlength=30')}${fld('Tuổi','age','type=number min=0 max=120')}${fld('Nhóm máu','blood','maxlength=10')}${fld('Dị ứng','allergy','maxlength=120')}${fld('Bệnh nền','cond','maxlength=120')}${fld('Liên hệ khẩn cấp','contact','required maxlength=60')}<button class="pri">Thêm hồ sơ</button></form></section>`},
+v:()=>`${SS.volunteer?`<section class="card"><h2>Hồ sơ tình nguyện viên</h2>${ui.vme?`<p><b>${esc(ui.vme.name)}</b> · ${esc(ui.vme.role)}<br>Chuyên ngành: ${esc(ui.vme.specs.join(', '))||'—'}<br>Kỹ năng: ${esc(ui.vme.skills)||'—'}</p><p class="${ui.vme.verified?'ok':'wn'}">${ui.vme.verified?'✔ Đã xác minh danh tính và chuyên môn':'Chờ quản trị xác minh'}</p><b>Lịch trực (giờ Việt Nam)</b>${ui.vme.shifts.map((s,i)=>`<div>${DOW[s.dow]} ${s.from}–${s.to} <button data-a="delshift" data-id="${i}">Xóa</button></div>`).join('')||'<div class="mu">Chưa đăng ký.</div>'}<form data-f="shift"><div class="row"><select name="dow" style="width:auto">${DOW.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select><input name="from" type="time" required value="08:00"><input name="to" type="time" required value="17:00"><button class="pri">Thêm ca</button></div></form>`:''}<div class="row"><button data-a="plogout">Đăng xuất</button><button class="warn" data-a="vdel">Xóa tài khoản</button></div></section>`
+:`<section class="card"><h2>Đăng ký tình nguyện viên</h2><form data-f="vol">${fld('Họ tên','name','required maxlength=80')}${fld('Số điện thoại','phone','required inputmode=tel pattern="[0-9+ ]{9,14}"')}<label>Chức danh</label><select name="role">${M.roles.map(r=>`<option>${esc(r)}</option>`).join('')}</select><label>Chuyên ngành (tối đa 5)</label>${chks(M.specs,'s')}${fld('Kỹ năng chuyên môn','skills','maxlength=200')}${fld('Mã chứng chỉ (dạng CTD-2026-123456-NN)','cert','required maxlength=24 autocomplete=off')}<p><button type="button" data-a="gencert">Tạo mã mẫu (demo)</button></p>${fld('Mật khẩu (≥10 ký tự, có chữ và số)','password','required minlength=10 type=password autocomplete=new-password')}<p class="mu">Khu vực hoạt động: chọn tỉnh/thành và thành phố ở thanh trên.</p><button class="pri">Gửi đăng ký</button></form></section><section class="card"><h2>Đăng nhập</h2><form data-f="vlogin">${fld('Số điện thoại','phone','required')}${fld('Mật khẩu','password','required type=password autocomplete=current-password')}<button class="pri">Đăng nhập</button></form></section>`}
+<section class="card"><h2>Quản trị: xác minh tình nguyện viên</h2><div class="row"><input id="ak" type="password" placeholder="Khóa quản trị (ADMIN_KEY)" value="${esc(ak)}" autocomplete="off"><button data-a="adm">Tải danh sách</button></div>${ui.adm.map(v=>`<p><b>${esc(v.name)}</b> · ${esc(v.role)} ${esc(v.phone)}<br><code>${esc(v.cert)}</code> <span class="mu">${esc(v.specs.join(', '))} · ${esc(v.ct)}, ${esc(v.pv)}</span><br><span class="${v.ok?'ok':'wn'}">${v.ok?'Đã xác minh':'Chờ xác minh'}</span> ${v.ok?'':`<button data-a="verify" data-id="${v.id}">Đã đối chiếu nơi cấp → Xác minh</button>`}</p>`).join('')}</section>`
+};
+function render(){$('#nav').innerHTML=[['f','Cấp cứu'],['c','Nhận ca'],['p','Hồ sơ'],['v','TNV'],['d','Thử']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');$('#main').innerHTML=V[tab]();
+ if(ui.qr&&$('#qr')){const u=ui.qr;if(typeof QRCode!=='undefined')try{new QRCode($('#qr'),{text:u,width:200,height:200,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else $('#qr').textContent='Không tải được thư viện QR; dùng liên kết: '+u}}
+function wsWant(){const k=T0&&ui.step===3?'e'+T0.id:SS.volunteer?'v':'';if(k===wsKey)return;if(WS){WS.onclose=null;WS.close();WS=null}wsKey=k;if(!k)return;
+ const u=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'+(k[0]==='e'?`?e=${T0.id}&t=${T0.tk}`:'');try{WS=new WebSocket(u);WS.onmessage=()=>{clearTimeout(tmr);tmr=setTimeout(refresh,300)};WS.onclose=()=>{WS=null;wsKey='';setTimeout(wsWant,5000)}}catch(e){}}
+async function refresh(){try{SS=await api('GET','/session')}catch(e){}try{cov=await api('GET','/coverage')}catch(e){}
+ if(SS.volunteer){try{ui.vme=await api('GET','/me/volunteer')}catch(e){}if(SS.verified){try{ui.em=await api('GET','/emergencies')}catch(e){ui.em=[]}if(ui.chat)try{ui.chatD=await api('GET','/emergencies/'+ui.chat)}catch(e){}}}else{ui.vme=null;ui.em=[]}
+ if(SS.patient){try{ui.me=await api('GET','/me');if(!ui.pid&&ui.me.profiles[0])ui.pid=ui.me.profiles[0].id}catch(e){}}else{ui.me=null;ui.pid=null;ui.pd=null}
+ if(T0)try{ui.emg=await api('GET','/emergencies/'+T0.id,null,TK())}catch(e){ui.emg=null}
+ render();wsWant()}
+async function loadPd(){if(!ui.pid)return;ui.pd=await api('GET','/me/profiles/'+ui.pid);ui.qr='';ui.insOk=false;ui.ins=null;ui.log=null}
+const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))];const m97=s=>{let r=0;for(const c of s)r=(r*10+ +c)%97;return r};
+const genCert=()=>{const y=new Date().getFullYear(),n=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e6).padStart(6,'0');return `DEMO-${y}-${n}-${String(98-m97(y+n+'00')).padStart(2,'0')}`};
+const chk=async t=>{const c=String(t).trim().split('/s/').pop().trim();ui.code=c;try{ui.sc={ok:true,d:await api('GET','/scan/'+encodeURIComponent(c)),c}}catch(e){ui.sc={ok:false,e:e.message}}render()};
+async function cam(){if(ui.cam){ui.cam.getTracks().forEach(t=>t.stop());ui.cam=null;return render()}
+ try{ui.cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});render();const v=$('#vid');v.srcObject=ui.cam;await v.play();const d=new BarcodeDetector({formats:['qr_code']});
+ (async function lp(){if(!ui.cam)return;try{const r=await d.detect(v);if(r.length){ui.cam.getTracks().forEach(t=>t.stop());ui.cam=null;return chk(r[0].rawValue)}}catch(e){}setTimeout(lp,400)})()}catch(e){ui.cam=null;toast('Không mở được camera. Hãy dán mã.');render()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-a]');if(!t)return;if(t.dataset.tab){tab=t.dataset.tab;if(watch!=null)share(false);render();return}
+ const a=t.dataset.a,id=t.dataset.id;
+ if(a==='gps')return gps();if(a==='seed')return go(async()=>{if(!loc)throw new Error('Hãy chọn tỉnh/thành và thành phố trước');const r=__ml.seed(loc.lat,loc.lng,sel.pv,sel.ct);ui.seed=`Đã nạp. TNV mẫu (đã xác minh, sẵn sàng): 0911000001 … 0911000006, mật khẩu <code>Demo123456</code>. Hồ sơ mẫu: mã <code>${r.pid}</code>, PIN <code>482916</code>.`;await refresh()});if(a==='wipe'){if(!confirm('Xóa toàn bộ dữ liệu demo?'))return;__ml.reset();T0=null;ss('ml_t',null);ui.step=1;ui.emg=null;ui.sc=null;ui.pd=null;ui.me=null;ui.seed='';return refresh()}if(a==='scan')return go(()=>chk($('#tok').value));if(a==='cam')return go(cam);
+ if(a==='next'){ui.step=2;return render()}if(a==='back'){ui.step=1;return render()}if(a==='lvl'){ui.lvl=id;return render()}
+ if(a==='near')return go(async()=>{if(!loc)throw new Error('Hãy chọn vị trí trước');const r=await api('GET',`/nearby?lat=${loc.lat}&lng=${loc.lng}&r=200`);ui.near=r.total?`${r.total} người sẵn sàng trong 200m: `+Object.entries(r.byRole).map(([k,v])=>k+' '+v).join(', '):'Chưa có ai trong 200m, hệ thống sẽ mở rộng tới 500m và 1km.';render()});
+ if(a==='again'){T0=null;ss('ml_t',null);ui.step=1;ui.emg=null;ui.sc=null;ui.code='';share(false);return refresh()}
+ if(a==='expand')return go(async()=>{const r=await api('POST','/emergencies/'+T0.id+'/expand',null,TK());toast('Đã mở rộng tới '+r.radius+'m, đã báo '+r.notified+' người');await refresh()});
+ if(a==='close'){if(!confirm('Đóng ca cấp cứu này?'))return;return go(async()=>{await api('POST','/emergencies/'+T0.id+'/close',null,TK());share(false);await refresh()})}
+ if(a==='shareloc')return share(watch==null);
+ if(a==='status')return go(async()=>{await api('POST','/me/volunteer/status',{status:id});await refresh()});
+ if(a==='accept')return go(async()=>{try{await api('POST','/emergencies/'+id+'/accept');toast('Đã nhận ca')}finally{await refresh()}});
+ if(a==='prog')return go(async()=>{await api('POST','/emergencies/'+id+'/progress',{state:t.dataset.s});await refresh()});
+ if(a==='chat')return go(async()=>{ui.chat=ui.chat===id?null:id;ui.chatD=ui.chat?await api('GET','/emergencies/'+id):null;render()});
+ if(a==='vclose'){if(!confirm('Đóng ca cho tất cả?'))return;return go(async()=>{await api('POST','/emergencies/'+id+'/close');await refresh()})}
+ if(a==='plogout')return go(async()=>{await api('POST','/logout');ui.pd=null;await refresh()});
+ if(a==='pdel'){if(!confirm('Xóa vĩnh viễn tài khoản và mọi hồ sơ, mã QR?'))return;return go(async()=>{await api('DELETE','/me/patient');await refresh()})}
+ if(a==='vdel'){if(!confirm('Xóa tài khoản tình nguyện viên?'))return;return go(async()=>{await api('DELETE','/me/volunteer');await refresh()})}
+ if(a==='pick')return go(async()=>{ui.pid=id;await loadPd();render()});
+ if(a==='showqr')return go(async()=>{ui.qr=(await api('GET','/me/profiles/'+ui.pid+'/qr')).code;render()});
+ if(a==='revoke')return go(async()=>{ui.qr=(await api('POST','/me/profiles/'+ui.pid+'/qr/revoke')).code;toast('Đã thu hồi mã cũ');render()});
+ if(a==='unlock')return go(async()=>{await api('POST','/me/profiles/'+ui.pid+'/insurance/unlock',{pin:$('#ipin').value});ui.ins=await api('GET','/me/profiles/'+ui.pid+'/insurance');ui.insOk=true;render()});
+ if(a==='log')return go(async()=>{ui.log=await api('GET','/me/profiles/'+ui.pid+'/log');render()});
+ if(a==='gencert'){document.querySelector('[name=cert]').value=genCert();return}
+ if(a==='delshift')return go(async()=>{const s=ui.vme.shifts.filter((x,i)=>i!==+id);await api('POST','/me/volunteer/shifts',{shifts:s});await refresh()});
+ if(a==='adm'){ak=$('#ak').value;return go(async()=>{ui.adm=await api('GET','/admin/volunteers',null,{'x-admin-key':ak});render()})}
+ if(a==='verify')return go(async()=>{await api('POST','/admin/volunteers/'+id+'/verify',null,{'x-admin-key':ak});ui.adm=await api('GET','/admin/volunteers',null,{'x-admin-key':ak});toast('Đã xác minh');await refresh()});
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='pv'){sel={pv:t.value,ct:''};loc=null;locMsg=sel.pv?'Chọn thành phố/khu vực':'Chưa chọn vị trí';locBar()}
+ if(t.id==='ct'){sel.ct=t.value;const c=(R.find(x=>x.p===sel.pv)||{c:[]}).c.find(x=>x[0]===sel.ct);loc=c?{lat:c[1],lng:c[2]}:null;locMsg=c?sel.ct+', '+sel.pv:'Chọn thành phố/khu vực';locBar()}
+ if(t.dataset.c)go(async()=>{await api('POST','/me/profiles/'+ui.pid+'/consent',{[t.dataset.c]:t.checked});await loadPd();render();toast('Đã cập nhật quyền chia sẻ')})});
+document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),k=e.target.dataset.f;go(async()=>{
+ if(k==='pat'){const d=await api('POST','/patients',f);await api('POST','/patients/login',{id:d.id,pin:f.pin});toast('Đã tạo. Hãy lưu mã tài khoản: '+d.id);await refresh();await loadPd()}
+ if(k==='plogin'){await api('POST','/patients/login',{id:f.id.trim(),pin:f.pin});await refresh();await loadPd()}
+ if(k==='dep'){const d=await api('POST','/me/profiles',f);ui.pid=d.id;toast('Đã thêm hồ sơ');await refresh();await loadPd()}
+ if(k==='rec'){await api('POST','/me/profiles/'+ui.pid+'/record',f);await loadPd()}
+ if(k==='ins'){await api('POST','/me/profiles/'+ui.pid+'/insurance',f);ui.ins=await api('GET','/me/profiles/'+ui.pid+'/insurance')}
+ if(k==='vol'){if(!sel.pv||!sel.ct||!loc)throw new Error('Hãy chọn tỉnh/thành và thành phố ở thanh trên');await api('POST','/volunteers',{name:f.name,phone:f.phone,role:f.role,specs:picked(f,'s',M.specs),skills:f.skills,cert:f.cert,password:f.password,province:sel.pv,city:sel.ct,lat:loc.lat,lng:loc.lng});toast('Đã gửi. Chờ quản trị xác minh chứng chỉ.')}
+ if(k==='vlogin'){const l=await api('POST','/volunteers/login',f);if(!l.verified)toast('Tài khoản chưa được xác minh')}
+ if(k==='shift'){await api('POST','/me/volunteer/shifts',{shifts:ui.vme.shifts.concat([{dow:+f.dow,from:f.from,to:f.to}])})}
+ if(k==='msg'){const id=e.target.dataset.id;await api('POST','/emergencies/'+id+'/messages',{text:f.text},id===(T0&&T0.id)?TK():{});if(ui.chat===id)ui.chatD=await api('GET','/emergencies/'+id)}
+ if(k==='em'){if(!loc)throw new Error('Hãy chọn tỉnh/thành và thành phố, hoặc dùng GPS');const r=await api('POST','/emergencies',{level:ui.lvl,desc:f.desc,need:picked(f,'n',M.specs),lat:loc.lat,lng:loc.lng,province:sel.pv,city:sel.ct,code:ui.sc&&ui.sc.ok?ui.sc.c:undefined});T0={id:r.id,tk:r.ticket};ss('ml_t',T0);ui.step=3;toast(`Đã gửi. Đã báo ${r.notified} người trong ${r.radius}m.`)}
+ await refresh()})});
+(async()=>{try{R=await (await fetch('/regions.json')).json();M=await api('GET','/meta')}catch(e){toast('Không tải được dữ liệu ban đầu')}locBar();await refresh();
+ const m=location.pathname.match(/^\/s\/([\w.-]+)$/);if(m){tab='f';ui.step=1;await chk(m[1])}setInterval(()=>{if(T0&&ui.step===3||SS.volunteer)refresh()},20000)})();
+
+</script>
+</body>
+</html>
