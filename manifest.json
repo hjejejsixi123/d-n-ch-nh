@@ -1,21 +1,23 @@
 {
   "name": "Medilink Beta",
   "short_name": "Medilink",
+  "description": "Ung dung cham soc va ket noi y te Medilink",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAWUlEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4G8wAAAFf82+9AAAAAElFTkSuQmCC",
+      "src": "https://dummyimage.com",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230f172a'/%3E%3Crect x='216' y='116' width='80' height='280' rx='20' fill='%2310b981'/%3E%3Crect x='116' y='216' width='280' height='80' rx='20' fill='%2310b981'/%3E%3C/svg%3E",
+      "src": "https://dummyimage.com",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
